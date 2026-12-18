@@ -26,13 +26,13 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
-        profile: parsed.profile || { name: 'Student', programme: '' },
+        profile: parsed.profile || { name: 'Student', school: '', programme: '' },
         scale: Array.isArray(parsed.scale) && parsed.scale.length ? parsed.scale : clone(DEFAULT_SCALE),
         semesters: Array.isArray(parsed.semesters) ? parsed.semesters : [],
       };
     }
   } catch (e) { console.warn('Could not load saved data', e); }
-  return { profile: { name: 'Student', programme: '' }, scale: clone(DEFAULT_SCALE), semesters: [] };
+  return { profile: { name: 'Student', school: '', programme: '' }, scale: clone(DEFAULT_SCALE), semesters: [] };
 }
 
 function saveState() {
@@ -121,6 +121,9 @@ function switchView(view) {
 /* ===== Rendering ===== */
 function renderAll() {
   document.getElementById('studentNameDisplay').textContent = state.profile.name || 'Student';
+  const school = state.profile.school || '';
+  document.getElementById('schoolNameDisplay').textContent = school || 'Your School';
+  document.getElementById('schoolLine').textContent = school;
   renderDashboard();
   renderSemesters();
   renderSettings();
@@ -274,6 +277,7 @@ function renderSemesters() {
 
 function renderSettings() {
   document.getElementById('settingsName').value = state.profile.name || '';
+  document.getElementById('settingsSchool').value = state.profile.school || '';
   document.getElementById('settingsProgramme').value = state.profile.programme || '';
   const editor = document.getElementById('gradeScaleEditor');
   editor.innerHTML = `
@@ -414,6 +418,7 @@ document.getElementById('courseScore').addEventListener('input', updateCourseGra
 
 document.getElementById('saveProfile').addEventListener('click', () => {
   state.profile.name = document.getElementById('settingsName').value.trim() || 'Student';
+  state.profile.school = document.getElementById('settingsSchool').value.trim();
   state.profile.programme = document.getElementById('settingsProgramme').value.trim();
   saveState(); renderAll(); toast('Profile saved.');
 });
@@ -428,7 +433,7 @@ document.getElementById('saveScale').addEventListener('click', () => {
 
 document.getElementById('resetAll').addEventListener('click', () => {
   if (!confirm('Reset everything? This deletes all semesters, courses and settings.')) return;
-  state = { profile: { name: 'Student', programme: '' }, scale: clone(DEFAULT_SCALE), semesters: [] };
+  state = { profile: { name: 'Student', school: '', programme: '' }, scale: clone(DEFAULT_SCALE), semesters: [] };
   saveState(); renderAll(); toast('All data reset.');
 });
 
