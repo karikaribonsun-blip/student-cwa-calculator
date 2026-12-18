@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholar â€” Student CWA Calculator & Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div class="brand-copy">
+          <div class="brand-name">Scholar<span>.</span></div>
+          <div class="brand-school" id="schoolNameDisplay">Your School</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">â—«</span> Dashboard
+        </button>
+        <button class="nav-item" data-view="semesters">
+          <span class="nav-icon">â–¤</span> Semesters
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">âš™</span> Settings
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <div class="tip-card">
+          <div class="tip-icon">âœ¦</div>
+          <strong>Keep track of every semester</strong>
+          <p>Your CWA updates automatically whenever you add or edit a course.</p>
+        </div>
+        <button class="reset-link" id="resetAll">Reset all data</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="pageEyebrow">OVERVIEW</p>
+          <h1 id="pageTitle">Good day, <span id="studentNameDisplay">Student</span> ðŸ‘‹</h1>
+          <p class="subtitle" id="pageSubtitle">Hereâ€™s a snapshot of your academic performance.</p>
+          <p class="school-line" id="schoolLine"></p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="exportBtn" title="Download your data as JSON">â¤“ Export</button>
+          <button class="btn btn-primary" id="newSemesterBtn">+ New semester</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD VIEW -->
+      <section class="view active" id="view-dashboard">
+        <div class="stats-grid">
+          <article class="stat-card accent">
+            <div class="stat-top">
+              <span class="stat-label">Cumulative CWA</span>
+              <span class="stat-badge">All semesters</span>
+            </div>
+            <div class="stat-value" id="cwaValue">0.00</div>
+            <div class="stat-foot">
+              <span id="cwaClass">â€”</span>
+              <span class="trend" id="cwaTrend">â€”</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="cwaProgress"></div></div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total credit hours</span>
+              <span class="stat-badge muted">Registered</span>
+            </div>
+            <div class="stat-value" id="creditsValue">0</div>
+            <div class="stat-foot"><span id="coursesValue">0 courses recorded</span></div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Current semester</span>
+              <span class="stat-badge muted" id="latestSemLabel">â€”</span>
+            </div>
+            <div class="stat-value" id="semGpaValue">0.00</div>
+            <div class="stat-foot"><span id="semClass">â€”</span></div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Best semester</span>
+              <span class="stat-badge muted">Highest GPA</span>
+            </div>
+            <div class="stat-value" id="bestValue">0.00</div>
+            <div class="stat-foot"><span id="bestLabel">â€”</span></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Semester performance</h2>
+                <p>GPA trend across your semesters</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-bars" id="chartBars"></div>
+              <div class="chart-empty" id="chartEmpty">Add a semester with courses to see your trend.</div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Grade distribution</h2>
+                <p>Where your marks fall</p>
+              </div>
+            </div>
+            <div id="distribution" class="distribution"></div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent semesters</h2>
+              <p>Your latest results at a glance</p>
+            </div>
+            <button class="text-btn" id="viewAllBtn">View all â†’</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Semester</th><th>Courses</th><th>Credits</th><th>Semester GPA</th><th>Running CWA</th><th></th></tr>
+              </thead>
+              <tbody id="recentBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- SEMESTERS VIEW -->
+      <section class="view" id="view-semesters">
+        <div class="semester-list" id="semesterList"></div>
+        <div class="empty-state" id="semesterEmpty">
+          <div class="empty-icon">â–¤</div>
+          <h3>No semesters yet</h3>
+          <p>Start by adding a semester, then add your courses and scores.</p>
+          <button class="btn btn-primary" id="emptyAddBtn">+ Add first semester</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <article class="panel">
+            <div class="panel-head"><div><h2>Student profile</h2><p>Used for your dashboard greeting and exports.</p></div></div>
+            <div class="field">
+              <label>Full name</label>
+              <input type="text" id="settingsName" placeholder="e.g. Kwame Mensah" />
+            </div>
+            <div class="field">
+              <label>School name</label>
+              <input type="text" id="settingsSchool" placeholder="e.g. Kwame Nkrumah University of Science and Technology" />
+            </div>
+            <div class="field">
+              <label>Programme / department</label>
+              <input type="text" id="settingsProgramme" placeholder="e.g. Computer Science" />
+            </div>
+            <button class="btn btn-primary" id="saveProfile">Save profile</button>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head"><div><h2>Grading scale</h2><p>KNUST-style 5-point grading. Adjust if your school differs.</p></div></div>
+            <div class="grade-scale" id="gradeScaleEditor"></div>
+            <p class="hint">Scores are matched from the highest range downward. When two semesters have equal CWA, the one with more credit hours ranks higher.</p>
+            <button class="btn btn-primary" id="saveScale">Save grading scale</button>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Semester modal -->
+  <div class="modal-backdrop" id="semesterModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="semesterModalTitle">
+      <div class="modal-head">
+        <h2 id="semesterModalTitle">New semester</h2>
+        <button class="icon-btn" data-close="semesterModal" aria-label="Close">âœ•</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Semester name</label>
+          <input type="text" id="semName" placeholder="e.g. 2025/26 Semester 1" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Level</label>
+            <select id="semLevel">
+              <option value="100">100 Level</option>
+              <option value="200">200 Level</option>
+              <option value="300" selected>300 Level</option>
+              <option value="400">400 Level</option>
+              <option value="500">500 Level</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Semester type</label>
+            <select id="semType">
+              <option value="First">First</option>
+              <option value="Second">Second</option>
+              <option value="Third">Third</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="semesterModal">Cancel</button>
+        <button class="btn btn-primary" id="saveSemester">Save semester</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course modal -->
+  <div class="modal-backdrop" id="courseModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="courseModalTitle">
+      <div class="modal-head">
+        <h2 id="courseModalTitle">Add course</h2>
+        <button class="icon-btn" data-close="courseModal" aria-label="Close">âœ•</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="courseSemesterId" />
+        <input type="hidden" id="courseId" />
+        <div class="field-row">
+          <div class="field">
+            <label>Course code</label>
+            <input type="text" id="courseCode" placeholder="e.g. CSC 301" />
+          </div>
+          <div class="field">
+            <label>Course title</label>
+            <input type="text" id="courseTitle" placeholder="e.g. Software Engineering" />
+          </div>
+        </div>
+        <div class="field-row three">
+          <div class="field">
+            <label>Credit hours</label>
+            <input type="number" id="courseCredits" min="1" max="12" step="1" value="3" />
+          </div>
+          <div class="field">
+            <label>Score (0â€“100)</label>
+            <input type="number" id="courseScore" min="0" max="100" step="0.1" placeholder="e.g. 72" />
+          </div>
+          <div class="field">
+            <label>Grade</label>
+            <input type="text" id="courseGrade" readonly class="readonly" placeholder="Auto" />
+          </div>
+        </div>
+        <p class="hint" id="courseHint">Enter a score and the grade is assigned automatically.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="courseModal">Cancel</button>
+        <button class="btn btn-primary" id="saveCourse">Save course</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
